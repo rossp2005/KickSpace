@@ -15,6 +15,8 @@
             <!-- Show different options if the user is logged in -->
             {% if session.get("user_id") %}
 
+                <a href="/create">Create Post</a>
+
                 <span>Welcome, {{ session["username"] }}</span>
 
                 <form action="/logout" method="POST">

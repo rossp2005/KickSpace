@@ -4,11 +4,38 @@
 
 <h2>Welcome to KickSpace</h2>
 
-<p>A community blog for kickboxers to share training
-experiences, competition results and advice.</p>
+<p>A community blog for kickboxers to share training experiences,
+    competition results and advice.</p>
+
+<!-- Search for blog posts -->
+<form method="GET" action="/">
+    <input type="text" name="search" placeholder="Search posts"
+           value="{{ search }}">
+    <button type="submit">Search</button>
+    <a href="/">Clear</a>
+</form>
 
 <h3>Recent Posts</h3>
 
-<p>No posts available yet.</p>
+<!-- Display the posts from the database -->
+{% for post in posts %}
+
+    <article>
+
+        <h3>{{ post[0] }}</h3>
+
+        <p>Posted by {{ post[2] }} on {{ post[3] }}</p>
+
+        <p>{{ post[1] }}</p>
+
+    </article>
+
+    <hr>
+
+{% else %}
+
+    <p>No posts found.</p>
+
+{% endfor %}
 
 {% endblock %}

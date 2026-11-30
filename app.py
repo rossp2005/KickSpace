@@ -12,7 +12,32 @@ app.secret_key = secrets.token_hex(32)
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    search = request.args.get("search", "").strip()
+
+    conn = get_db()
+
+    # Search for posts by title or content
+    if search:
+        posts = conn.execute("""
+            SELECT posts.title, posts.content, users.username, posts.created_at
+            FROM posts
+            JOIN users ON posts.user_id = users.id
+            WHERE posts.title LIKE ? OR posts.content LIKE ?
+            ORDER BY posts.created_at DESC
+        """, ("%" + search + "%", "%" + search + "%")).fetchall()
+
+    else:
+        # Display the most recent posts first
+        posts = conn.execute("""
+            SELECT posts.title, posts.content, users.username, posts.created_at
+            FROM posts
+            JOIN users ON posts.user_id = users.id
+            ORDER BY posts.created_at DESC
+        """).fetchall()
+
+    conn.close()
+
+    return render_template("index.html", posts=posts, search=search)
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -91,6 +116,38 @@ def logout():
     # Clear the session when the user logs out
     session.clear()
     return redirect("/")
+
+
+@app.route("/create", methods=["GET", "POST"])
+def create_post():
+
+    # Users must be logged in to create a post
+    if not session.get("user_id"):
+        return redirect("/login")
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        content = request.form.get("content", "").strip()
+
+        # Make sure the post is not empty
+        if not title or not content:
+            return render_template("create.html",
+                                   error="Title and content are required")
+
+        conn = get_db()
+
+        # Save the post using the logged in user's ID
+        conn.execute(
+            "INSERT INTO posts (user_id, title, content) VALUES (?, ?, ?)",
+            (session["user_id"], title, content)
+        )
+
+        conn.commit()
+        conn.close()
+
+        return redirect("/")
+
+    return render_template("create.html")
 
 
 if __name__ == "__main__":
