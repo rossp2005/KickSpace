@@ -1,3 +1,4 @@
+
 function showPreview() {
 
     // Get the details from the URL fragment
@@ -8,8 +9,8 @@ function showPreview() {
 
     document.getElementById("previewTitle").textContent = title;
 
-    // DOM-based XSS vulnerability
-    document.getElementById("previewContent").innerHTML = content;
+    // Display the content as text instead of HTML
+    document.getElementById("previewContent").textContent = content;
 }
 
 document.getElementById("previewButton").addEventListener("click", function() {
