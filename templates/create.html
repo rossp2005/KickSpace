@@ -4,7 +4,6 @@
 
 <h2>Create a Post</h2>
 
-<!-- Show error if post cannot be created -->
 {% if error %}
     <p>{{ error }}</p>
 {% endif %}
@@ -24,8 +23,19 @@
 
     <br><br>
 
+    <button type="button" id="previewButton">Preview Post</button>
     <button type="submit">Publish Post</button>
 
 </form>
+
+<hr>
+
+<!-- Preview the post before publishing -->
+<h2>Post Preview</h2>
+
+<h3 id="previewTitle"></h3>
+<p id="previewContent"></p>
+
+<script src="{{ url_for('static', filename='preview.js') }}"></script>
 
 {% endblock %}

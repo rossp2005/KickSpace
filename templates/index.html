@@ -7,6 +7,10 @@
 <p>A community blog for kickboxers to share training experiences,
     competition results and advice.</p>
 
+{% if is_admin %}
+    <p>Logged in as administrator</p>
+{% endif %}
+
 <!-- Search for blog posts -->
 <form method="GET" action="/">
     <input type="text" name="search" placeholder="Search posts"
@@ -14,6 +18,11 @@
     <button type="submit">Search</button>
     <a href="/">Clear</a>
 </form>
+
+<!-- Reflected XSS vulnerability -->
+{% if search %}
+    <p>Search results for: {{ search | safe }}</p>
+{% endif %}
 
 <h3>Recent Posts</h3>
 
@@ -26,7 +35,20 @@
 
         <p>Posted by {{ post[2] }} on {{ post[3] }}</p>
 
-        <p>{{ post[1] }}</p>
+        <!-- Sensitive data exposure -->
+        <p>Author email: {{ post[6] }}</p>
+
+        <!-- Stored XSS vulnerability -->
+        <p>{{ post[1] | safe }}</p>
+
+        <!-- Only show delete to the owner or admin -->
+        {% if session.get("user_id") and (session.get("user_id") == post[5] or is_admin) %}
+
+            <form action="/delete/{{ post[4] }}" method="POST">
+                <button type="submit">Delete Post</button>
+            </form>
+
+        {% endif %}
 
     </article>
 
