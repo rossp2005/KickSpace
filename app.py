@@ -10,6 +10,25 @@ app = Flask(__name__)
 # Key used to sign the session cookie
 app.secret_key = secrets.token_hex(32)
 
+# Generate a CSRF token for the users session
+@app.template_global()
+def csrf_token():
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_urlsafe(32)
+    return session["csrf_token"]
+
+# Check the CSRF token before accepting a request that changes data
+@app.before_request
+def check_csrf():
+    if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        expected = session.get("csrf_token", "")
+        supplied = request.form.get("csrf_token", "")
+
+        if not expected or not secrets.compare_digest(
+            expected.encode(), supplied.encode()
+        ):
+            abort(400, "Invalid CSRF token")
+
 
 @app.route("/")
 def home():

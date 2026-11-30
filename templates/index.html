@@ -43,6 +43,8 @@
         {% if session.get("user_id") and (session.get("user_id") == post[5] or is_admin) %}
 
             <form action="/delete/{{ post[4] }}" method="POST">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit">Delete Post</button>
             </form>
 
