@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block content %}
@@ -19,9 +20,9 @@
     <a href="/">Clear</a>
 </form>
 
-<!-- Reflected XSS vulnerability -->
+<!-- Display the search using automatic escaping -->
 {% if search %}
-    <p>Search results for: {{ search | safe }}</p>
+    <p>Search results for: {{ search }}</p>
 {% endif %}
 
 <h3>Recent Posts</h3>
@@ -35,11 +36,8 @@
 
         <p>Posted by {{ post[2] }} on {{ post[3] }}</p>
 
-        <!-- Sensitive data exposure -->
-        <p>Author email: {{ post[6] }}</p>
-
-        <!-- Stored XSS vulnerability -->
-        <p>{{ post[1] | safe }}</p>
+        <!-- Display the post content as text -->
+        <p>{{ post[1] }}</p>
 
         <!-- Only show delete to the owner or admin -->
         {% if session.get("user_id") and (session.get("user_id") == post[5] or is_admin) %}
