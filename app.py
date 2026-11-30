@@ -1,3 +1,4 @@
+
 from flask import Flask, render_template, request, redirect, session, abort
 from database import get_db
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -15,25 +16,23 @@ def home():
     search = request.args.get("search", "").strip()
     conn = get_db()
 
-    # Insecure search using input directly in the SQL query
+    # Use parameters to keep the search input separate from SQL
     if search:
-        posts = conn.execute(f"""
+        posts = conn.execute("""
             SELECT posts.title, posts.content, users.username,
-                   posts.created_at, posts.id, posts.user_id,
-                   users.email
+                   posts.created_at, posts.id, posts.user_id
             FROM posts
             JOIN users ON posts.user_id = users.id
-            WHERE posts.title LIKE '%{search}%'
-            OR posts.content LIKE '%{search}%'
+            WHERE posts.title LIKE ?
+            OR posts.content LIKE ?
             ORDER BY posts.created_at DESC
-        """).fetchall()
+        """, ("%" + search + "%", "%" + search + "%")).fetchall()
 
     else:
         # Display the most recent posts first
         posts = conn.execute("""
             SELECT posts.title, posts.content, users.username,
-                   posts.created_at, posts.id, posts.user_id,
-                   users.email
+                   posts.created_at, posts.id, posts.user_id
             FROM posts
             JOIN users ON posts.user_id = users.id
             ORDER BY posts.created_at DESC
@@ -206,5 +205,5 @@ def delete_post(post_id):
 
 
 if __name__ == "__main__":
-    # Only run the insecure application locally
+    # Run the application locally
     app.run(host="127.0.0.1")
