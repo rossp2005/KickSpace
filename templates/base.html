@@ -8,9 +8,27 @@
 
     <header>
         <h1>KickSpace</h1>
+
         <nav>
             <a href="/">Home</a>
+
+            <!-- Show different options if the user is logged in -->
+            {% if session.get("user_id") %}
+
+                <span>Welcome, {{ session["username"] }}</span>
+
+                <form action="/logout" method="POST">
+                    <button type="submit">Logout</button>
+                </form>
+
+            {% else %}
+
+                <a href="/register">Register</a>
+                <a href="/login">Login</a>
+
+            {% endif %}
         </nav>
+
     </header>
 
     <hr>
