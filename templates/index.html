@@ -40,7 +40,7 @@
         <p>{{ post[1] }}</p>
 
         <!-- Only show delete to the owner or admin -->
-        {% if session.get("user_id") and (session.get("user_id") == post[5] or is_admin) %}
+        {% if g.user_id and (g.user_id == post[5] or is_admin) %}
 
             <form action="/delete/{{ post[4] }}" method="POST">
 

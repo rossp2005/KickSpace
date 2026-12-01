@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,11 +14,11 @@
             <a href="/">Home</a>
 
             <!-- Show different options if the user is logged in -->
-            {% if session.get("user_id") %}
+            {% if g.user_id %}
 
                 <a href="/create">Create Post</a>
 
-                <span>Welcome, {{ session["username"] }}</span>
+                <span>Welcome, {{ g.username }}</span>
 
                 <form action="/logout" method="POST">
 
