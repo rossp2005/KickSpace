@@ -30,3 +30,53 @@ def test_invalid_login(page):
     page.click("button[type='submit']")
 
     assert "Invalid email or password" in page.locator("body").inner_text()
+    # Test that a registered user can log in
+def test_valid_login(page):
+    page.goto(BASE_URL + "/login")
+
+    page.fill("#email", "testuser@example.com")
+    page.fill("#password", "TestPassword123!")
+    page.click("button[type='submit']")
+
+    assert page.url == BASE_URL + "/"
+    assert "Logout" in page.locator("body").inner_text()
+
+
+# Test that a user can log out
+def test_logout(page):
+    page.goto(BASE_URL + "/login")
+
+    page.fill("#email", "testuser@example.com")
+    page.fill("#password", "TestPassword123!")
+    page.click("button[type='submit']")
+
+    page.get_by_role("button", name="Logout").click()
+
+    assert page.url == BASE_URL + "/"
+    assert page.locator("a[href='/login']").is_visible()
+    # Test that a user can create, search for and delete a post
+def test_blog_post(page):
+    page.goto(BASE_URL + "/login")
+
+    page.fill("#email", "testuser@example.com")
+    page.fill("#password", "TestPassword123!")
+    page.click("button[type='submit']")
+
+    # Create a new post
+    page.goto(BASE_URL + "/create")
+    page.fill("#title", "Kickboxing Training")
+    page.fill("#content", "This is an automated test post.")
+    page.get_by_role("button", name="Publish Post").click()
+
+    assert "Kickboxing Training" in page.locator("body").inner_text()
+
+    # Search for the post
+    page.fill("input[name='search']", "Kickboxing Training")
+    page.get_by_role("button", name="Search", exact=True).click()
+
+    assert "This is an automated test post." in page.locator("body").inner_text()
+
+    # Delete the post
+    page.get_by_role("button", name="Delete Post").click()
+
+    assert "This is an automated test post." not in page.locator("body").inner_text()
