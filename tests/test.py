@@ -80,3 +80,39 @@ def test_blog_post(page):
     page.get_by_role("button", name="Delete Post").click()
 
     assert "This is an automated test post." not in page.locator("body").inner_text()
+
+    # Test duplicate registration
+def test_duplicate_registration(page):
+    page.goto(BASE_URL + "/register")
+
+    page.fill("#username", "testuser")
+    page.fill("#email", "testuser@example.com")
+    page.fill("#password", "TestPassword123!")
+    page.get_by_role("button", name="Register", exact=True).click()
+
+    assert page.get_by_text("Username or email already exists").is_visible()
+
+
+# Test access without logging in
+def test_unauthorised_access(page):
+    page.goto(BASE_URL + "/create")
+
+    assert page.url == BASE_URL + "/login"
+
+
+# Test access after logging out
+def test_access_after_logout(page):
+    page.goto(BASE_URL + "/login")
+
+    page.fill("#email", "testuser@example.com")
+    page.fill("#password", "TestPassword123!")
+    page.get_by_role("button", name="Login", exact=True).click()
+
+    assert page.get_by_role("button", name="Logout").is_visible()
+
+    page.get_by_role("button", name="Logout").click()
+
+    page.goto(BASE_URL + "/create")
+
+    assert page.url == BASE_URL + "/login"
+    
